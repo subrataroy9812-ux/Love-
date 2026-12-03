@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Battle Royale 40</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#111;color:white;
+ font-family:Arial;overflow:hidden;
+}
+canvas{display:block;width:100vw;height:100vh}
+#ui{
+ position:absolute;top:10px;left:10px;
+ font-weight:bold;text-shadow:1px 1px 3px black;
+}
+.controls{
+ position:absolute;bottom:25px;width:100%;
+ display:flex;justify-content:space-between;
+ padding:15px;
+}
+button{
+ background:#222c;color:white;border:2px solid white;
+ border-radius:50%;width:65px;height:65px;
+ font-weight:bold;font-size:13px;
+}
+#shoot{background:#b22}
+</style>
+</head>
+<body>
+
+<div id="ui">
+ BATTLE ROYALE 40 FPS<br>
+ ❤️ Health: <span id="hp">100</span><br>
+ 🔫 Ammo: <span id="ammo">30</span><br>
+ Score: <span id="score">0</span>
+</div>
+
+<canvas id="game"></canvas>
+
+<div class="controls">
+ <button id="left">LEFT</button>
+ <button id="right">RIGHT</button>
+ <button id="shoot">FIRE</button>
+ <button id="jump">JUMP</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+canvas.width=480;
+canvas.height=800;
+
+let player={x:240,y:650,size:22};
+let enemies=[];
+let ammo=30,health=100,score=0;
+let frame=0;
+
+function spawn(){
+ enemies.push({
+  x:30+Math.random()*420,
+  y:-20,
+  size:20,
+  speed:1+Math.random()*1.5
+ });
+}
+
+function playerDraw(){
+ ctx.fillStyle="#28a8ff";
+ ctx.fillRect(player.x-15,player.y-15,30,30);
+ ctx.fillStyle="white";
+ ctx.fillRect(player.x-5,player.y-25,10,10);
+}
+
+function draw(){
+ ctx.fillStyle="#315b37";
+ ctx.fillRect(0,0,480,800);
+
+ // Ground lines
+ ctx.strokeStyle="#426d48";
+ for(let i=0;i<800;i+=60){
+  ctx.beginPath();
+  ctx.moveTo(0,i);ctx.lineTo(480,i);
+  ctx.stroke();
+ }
+
+ playerDraw();
+
+ enemies.forEach((e,i)=>{
+  ctx.fillStyle="#e33";
+  ctx.fillRect(e.x-15,e.y-15,30,30);
+  e.y+=e.speed;
+
+  if(Math.abs(e.x-player.x)<30 &&
+     Math.abs(e.y-player.y)<30){
+    health-=0.1;
+  }
+ });
+
+ enemies=enemies.filter(e=>e.y<850);
+
+ document.getElementById("hp").innerText=
+ Math.max(0,Math.floor(health));
+ document.getElementById("ammo").innerText=ammo;
+ document.getElementById("score").innerText=score;
+
+ if(health<=0){
+  ctx.fillStyle="white";
+  ctx.font="35px Arial";
+  ctx.fillText("GAME OVER",130,390);
+  return;
+ }
+
+ frame++;
+ if(frame%100===0)spawn();
+
+ requestAnimationFrame(draw);
+}
+
+function fire(){
+ if(ammo<=0)return;
+ ammo--;
+
+ let index=enemies.findIndex(e=>
+  Math.abs(e.x-player.x)<45 &&
+  e.y<player.y && e.y>player.y-300
+ );
+
+ if(index!==-1){
+  enemies.splice(index,1);
+  score+=10;
+ }
+}
+
+document.getElementById("left").onclick=()=>{
+ player.x=Math.max(20,player.x-30);
+};
+document.getElementById("right").onclick=()=>{
+ player.x=Math.min(460,player.x+30);
+};
+document.getElementById("shoot").onclick=fire;
+document.getElementById("jump").onclick=()=>{
+ player.y= Math.max(400,player.y-40);
+ setTimeout(()=>player.y=650,300);
+};
+
+draw();
+</script>
+</body>
+  </html>
+  
