@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+i
 <title>My Special Proposal ❤️</title>
 
 <style>
@@ -191,3 +191,59 @@ setInterval(createHeart, 400);
 </body>
  </html>
  
+<p style="font-size:12px">
+  Your answer will be sent to my email. ❤️
+    </p>
+    
+const MY_EMAIL = "YOUR_EMAIL@gmail.com";
+
+async function sendChoice(choice) {
+  const answer = document.getElementById("answer");
+
+  answer.innerHTML = "Sending your response... 💌";
+
+  try {
+    const response = await fetch(
+      "https://formsubmit.co/ajax/" + MY_EMAIL,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({
+          _subject: "Proposal Website Response ❤️",
+          Answer: choice,
+          Message: "Someone answered your proposal!"
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.ok && data.success) {
+      answer.innerHTML =
+        "Response received! ❤️ Thank you!";
+    } else {
+      answer.innerHTML =
+        "Could not send. Please try again.";
+    }
+
+  } catch (error) {
+    answer.innerHTML =
+      "Internet error. Please try again.";
+  }
+}
+
+function yes() {
+  sendChoice("YES ❤️");
+
+  for (let i = 0; i < 45; i++) {
+    makeHeart();
+  }
+}
+
+function no() {
+  sendChoice("NO 🌷");
+}
+      
